@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scoring Board CV — Operations Manager Selayang Indonesia</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f5f4f0; font-family: -apple-system, 'Helvetica Neue', sans-serif; color: #1a1a1a; padding: 32px 16px; min-height: 100vh; }
+  .container { max-width: 780px; margin: 0 auto; }
+  .header { margin-bottom: 32px; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .brand { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #929776; font-weight: 500; }
+  .title { font-size: 22px; font-weight: 500; color: #1a1a1a; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #6b6b6b; }
+  .section-title { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #888; margin: 0 0 8px; }
+  .card { background: #fff; border: 0.5px solid #e0ddd6; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 12px; }
+  .criteria-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 0.5px solid #eeecea; }
+  .criteria-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .criteria-row:first-child { padding-top: 0; }
+  .criteria-info { flex: 1; }
+  .criteria-name { font-size: 14px; font-weight: 500; color: #1a1a1a; margin: 0 0 3px; }
+  .criteria-note { font-size: 12px; color: #888; margin: 0 0 8px; }
+  .guide { background: #f9f8f5; border-radius: 8px; padding: 8px 10px; }
+  .guide-item { font-size: 11px; color: #888; line-height: 1.7; margin: 0; }
+  .guide-item span { font-weight: 500; color: #444; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 6px; margin-bottom: 6px; }
+  .badge-must { background: #FCEBEB; color: #A32D2D; }
+  .badge-flex { background: #FAEEDA; color: #854F0B; }
+  .badge-nice { background: #EAF3DE; color: #3B6D11; }
+  select { font-size: 13px; border: 0.5px solid #ccc; border-radius: 8px; padding: 5px 8px; background: #f9f8f5; color: #1a1a1a; cursor: pointer; width: 100%; font-family: -apple-system, 'Helvetica Neue', sans-serif; }
+  select:focus { outline: none; border-color: #929776; }
+  .col-right { display: flex; flex-direction: column; align-items: flex-end; min-width: 150px; }
+  .section-gap { margin-bottom: 24px; }
+  .candidate-input { width: 100%; font-size: 15px; border: 0.5px solid #ccc; border-radius: 8px; padding: 10px 14px; background: #fff; color: #1a1a1a; margin-bottom: 24px; font-family: -apple-system, 'Helvetica Neue', sans-serif; }
+  .candidate-input:focus { outline: none; border-color: #929776; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #888; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .result-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 1.25rem 1.5rem; border-radius: 12px; border: 1.5px solid #e0ddd6; background: #f9f8f5; margin-top: 20px; transition: border-color 0.3s; }
+  .result-label { font-size: 12px; color: #888; margin: 0 0 4px; }
+  .result-flag { font-size: 16px; font-weight: 500; color: #1a1a1a; margin: 0 0 2px; }
+  .result-score { font-size: 26px; font-weight: 500; color: #1a1a1a; margin: 0; }
+  .score-detail { font-size: 12px; color: #888; margin: 0; }
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .btn { font-size: 12px; background: none; border: 0.5px solid #ccc; border-radius: 8px; padding: 7px 16px; cursor: pointer; font-family: -apple-system, 'Helvetica Neue', sans-serif; color: #666; transition: background 0.15s; }
+  .btn:hover { background: #eeecea; }
+  .btn-print { color: #475b5a; border-color: #475b5a; }
+  .divider { height: 0.5px; background: #e0ddd6; margin: 28px 0; }
+  @media print {
+    body { background: #fff; padding: 16px; }
+    .btn-row { display: none; }
+    select { border: 0.5px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <p class="brand">Selayang Indonesia</p>
+        <h1 class="title">Scoring Board Seleksi CV</h1>
+        <p class="subtitle">Operations Manager — panduan penilaian untuk admin HR</p>
+      </div>
+    </div>
+  </div>
+
+  <input class="candidate-input" id="candidateName" placeholder="Nama kandidat..." />
+
+  <div class="section-gap">
+    <p class="section-title">Kriteria wajib & fleksibel</p>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A;"></div> Wajib — gugur jika tidak terpenuhi</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#EF9F27;"></div> Fleksibel — flag kuning jika tidak terpenuhi</div>
+    </div>
+    <div class="card">
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Pengalaman min. 5–7 tahun di perhotelan</p>
+          <p class="criteria-note">Hitung total tahun di industri dari riwayat kerja.</p>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-must">Wajib</span>
+          <select id="m1" onchange="calculate()">
+            <option value="">— Pilih —</option>
+            <option value="pass">Terpenuhi</option>
+            <option value="fail">Tidak terpenuhi</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Keahlian utama di Housekeeping</p>
+          <p class="criteria-note">Mayoritas pengalaman harus di HK, bukan hanya pernah.</p>
+          <div class="guide">
+            <p class="guide-item"><span>Terpenuhi</span> — HK mendominasi riwayat kerjanya, meskipun sudah beberapa tahun lalu. Posisi terlama atau paling dominan adalah di HK.</p>
+            <p class="guide-item"><span>Tidak terpenuhi</span> — HK hanya muncul 1–2 tahun dari total pengalaman, atau hanya sebagai pengalaman sampingan yang singkat.</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-must">Wajib</span>
+          <select id="m2" onchange="calculate()">
+            <option value="">— Pilih —</option>
+            <option value="pass">Terpenuhi</option>
+            <option value="fail">Tidak terpenuhi</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Background resort/villa</p>
+          <p class="criteria-note">Nilai berdasarkan durasi DAN level posisi saat di resort.</p>
+          <div class="guide">
+            <p class="guide-item"><span>Resort/villa</span> — Pengalaman resort/villa signifikan (min. 2–3 tahun), ATAU pernah di resort di posisi Supervisor ke atas meskipun durasinya lebih singkat.</p>
+            <p class="guide-item"><span>City hotel — konfirmasi</span> — Pernah di resort tapi singkat (&lt; 2 tahun) dan/atau masih di level Staff/Daily Worker. ATAU seluruh pengalaman di city hotel.</p>
+            <p class="guide-item"><span>Tidak relevan</span> — Seluruh pengalaman di luar industri perhotelan sama sekali.</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-flex">Fleksibel</span>
+          <select id="m3" onchange="calculate()">
+            <option value="">— Pilih —</option>
+            <option value="pass">Resort/villa</option>
+            <option value="review">City hotel — konfirmasi</option>
+            <option value="fail">Tidak relevan</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Kelengkapan CV</p>
+          <p class="criteria-note">Ada foto, kontak aktif, riwayat kerja jelas & terurut.</p>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-must">Wajib</span>
+          <select id="m4" onchange="calculate()">
+            <option value="">— Pilih —</option>
+            <option value="pass">Lengkap</option>
+            <option value="review">Kurang lengkap</option>
+            <option value="fail">Tidak lengkap</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section-gap">
+    <p class="section-title">Nilai tambah — nice to have</p>
+    <p style="font-size: 12px; color: #888; margin: 0 0 12px;">Skor 0–3 per kriteria. Total maks. 12 poin.</p>
+    <div class="card">
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Pengalaman Front Office</p>
+          <p class="criteria-note">Berdasarkan jabatan & durasi di CV.</p>
+          <div class="guide">
+            <p class="guide-item"><span>0</span> — Tidak ada riwayat di FO sama sekali</p>
+            <p class="guide-item"><span>1</span> — Pernah di FO kurang dari 1 tahun, atau posisi sangat junior (bellboy, runner)</p>
+            <p class="guide-item"><span>2</span> — Pernah di FO 1–3 tahun, posisi seperti receptionist atau guest relation</p>
+            <p class="guide-item"><span>3</span> — Pernah di FO lebih dari 3 tahun, atau pernah di posisi FO Supervisor ke atas</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-nice">Nilai tambah</span>
+          <select id="n1" onchange="calculate()">
+            <option value="0">0 — Tidak ada</option>
+            <option value="1">1 — Sedikit</option>
+            <option value="2">2 — Cukup</option>
+            <option value="3">3 — Kuat</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Posisi terakhir Supervisor/Manager</p>
+          <p class="criteria-note">Berdasarkan jabatan terakhir di CV.</p>
+          <div class="guide">
+            <p class="guide-item"><span>0</span> — Staff biasa</p>
+            <p class="guide-item"><span>1</span> — Senior staff</p>
+            <p class="guide-item"><span>2</span> — Supervisor</p>
+            <p class="guide-item"><span>3</span> — Manager atau OM</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-nice">Nilai tambah</span>
+          <select id="n2" onchange="calculate()">
+            <option value="0">0 — Staff biasa</option>
+            <option value="1">1 — Senior staff</option>
+            <option value="2">2 — Supervisor</option>
+            <option value="3">3 — Manager/OM</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Pernah set up / rebuild sistem</p>
+          <p class="criteria-note">Berdasarkan jenis properti & posisi saat bergabung.</p>
+          <div class="guide">
+            <p class="guide-item"><span>0</span> — Semua riwayat di properti established, tidak ada indikasi keterlibatan di pembangunan sistem</p>
+            <p class="guide-item"><span>1</span> — Pernah di properti baru tapi posisi staff biasa, kemungkinan terlibat tapi tidak memimpin</p>
+            <p class="guide-item"><span>2</span> — Pernah di properti baru di posisi supervisor, atau ada keterangan keterlibatan di perombakan sistem</p>
+            <p class="guide-item"><span>3</span> — Pernah memimpin opening properti baru, atau jabatan OM/manager di properti baru</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-nice">Nilai tambah</span>
+          <select id="n3" onchange="calculate()">
+            <option value="0">0 — Tidak ada</option>
+            <option value="1">1 — Terlibat sebagian</option>
+            <option value="2">2 — Terlibat signifikan</option>
+            <option value="3">3 — Memimpin langsung</option>
+          </select>
+        </div>
+      </div>
+      <div class="criteria-row">
+        <div class="criteria-info">
+          <p class="criteria-name">Pengalaman Food & Beverage</p>
+          <p class="criteria-note">Berdasarkan jabatan & durasi di CV.</p>
+          <div class="guide">
+            <p class="guide-item"><span>0</span> — Tidak ada riwayat di FnB sama sekali</p>
+            <p class="guide-item"><span>1</span> — Pernah di FnB tapi sangat singkat atau sangat junior (waiter/waitress sebentar)</p>
+            <p class="guide-item"><span>2</span> — Pernah di FnB 1–3 tahun, atau posisi seperti captain/senior</p>
+            <p class="guide-item"><span>3</span> — Pernah di FnB lebih dari 3 tahun, atau pernah di posisi FnB Supervisor ke atas</p>
+          </div>
+        </div>
+        <div class="col-right">
+          <span class="badge badge-nice">Nilai tambah</span>
+          <select id="n4" onchange="calculate()">
+            <option value="0">0 — Tidak ada</option>
+            <option value="1">1 — Sedikit</option>
+            <option value="2">2 — Cukup</option>
+            <option value="3">3 — Kuat</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-bar" id="resultBar">
+    <div>
+      <p class="result-label">Hasil penilaian</p>
+      <p class="result-flag" id="resultFlag">— Isi semua kriteria dulu</p>
+      <p class="score-detail" id="scoreDetail"></p>
+    </div>
+    <div style="text-align: right;">
+      <p class="result-label">Skor nilai tambah</p>
+      <p class="result-score" id="totalScore">0 / 12</p>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="resetAll()">Reset form</button>
+    <button class="btn btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+</div>
+
+<script>
+function calculate() {
+  const m1 = document.getElementById('m1').value;
+  const m2 = document.getElementById('m2').value;
+  const m3 = document.getElementById('m3').value;
+  const m4 = document.getElementById('m4').value;
+  const n1 = parseInt(document.getElementById('n1').value) || 0;
+  const n2 = parseInt(document.getElementById('n2').value) || 0;
+  const n3 = parseInt(document.getElementById('n3').value) || 0;
+  const n4 = parseInt(document.getElementById('n4').value) || 0;
+  const total = n1 + n2 + n3 + n4;
+  document.getElementById('totalScore').textContent = total + ' / 12';
+  const allFilled = m1 && m2 && m3 && m4;
+  if (!allFilled) {
+    document.getElementById('resultFlag').textContent = '— Isi semua kriteria dulu';
+    document.getElementById('scoreDetail').textContent = '';
+    document.getElementById('resultBar').style.borderColor = '#e0ddd6';
+    return;
+  }
+  const hardFail = m1 === 'fail' || m2 === 'fail' || m4 === 'fail';
+  const flagEl = document.getElementById('resultFlag');
+  const detailEl = document.getElementById('scoreDetail');
+  const bar = document.getElementById('resultBar');
+  if (hardFail) {
+    flagEl.textContent = 'Gugur';
+    detailEl.textContent = 'Ada kriteria wajib yang tidak terpenuhi.';
+    bar.style.borderColor = '#F09595';
+  } else if (m3 === 'review') {
+    flagEl.textContent = 'Pertimbangkan — konfirmasi background resort';
+    detailEl.textContent = 'Kriteria wajib terpenuhi. Background city hotel perlu dikonfirmasi saat brief call.';
+    bar.style.borderColor = '#FAC775';
+  } else if (total >= 8) {
+    flagEl.textContent = 'Lanjut — sangat direkomendasikan';
+    detailEl.textContent = 'Semua kriteria terpenuhi, nilai tambah tinggi.';
+    bar.style.borderColor = '#5DCAA5';
+  } else if (total >= 4) {
+    flagEl.textContent = 'Lanjut';
+    detailEl.textContent = 'Semua kriteria terpenuhi, nilai tambah cukup.';
+    bar.style.borderColor = '#5DCAA5';
+  } else {
+    flagEl.textContent = 'Pertimbangkan';
+    detailEl.textContent = 'Kriteria wajib terpenuhi, namun nilai tambah rendah.';
+    bar.style.borderColor = '#FAC775';
+  }
+}
+
+function resetAll() {
+  ['m1','m2','m3','m4'].forEach(id => document.getElementById(id).value = '');
+  ['n1','n2','n3','n4'].forEach(id => document.getElementById(id).value = '0');
+  document.getElementById('candidateName').value = '';
+  calculate();
+}
+</script>
+</body>
+</html>
